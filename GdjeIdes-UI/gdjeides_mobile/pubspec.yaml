@@ -1,0 +1,33 @@
+name: gdjeides_mobile
+description: "Gdje Ideš - mobilna aplikacija za karte za događaje u BiH"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  http: ^1.2.2
+  provider: ^6.1.2
+  intl: ^0.20.2
+  table_calendar: ^3.0.9
+  cached_network_image: ^3.4.1
+  qr_flutter: ^4.1.0
+  flutter_stripe: ^11.5.0
+  url_launcher: ^6.3.1
+  image_picker: ^1.1.2
+  share_plus: ^11.1.0
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

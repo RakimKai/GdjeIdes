@@ -1,0 +1,6 @@
+@GdjeIdes.API_HostAddress = http://localhost:5287
+
+GET {{GdjeIdes.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

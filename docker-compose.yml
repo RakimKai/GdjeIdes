@@ -1,0 +1,80 @@
+version: '3'
+
+services:
+  rabbitmq:
+    image: rabbitmq:3.12.1-management
+    container_name: gdjeides-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ__USERNAME}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ__PASSWORD}
+    networks:
+      - gdjeides-net
+
+  gdjeides-sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: gdjeides-sql
+    ports:
+      - "1402:1433"
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=${SQL__PASSWORD}
+      - MSSQL_PID=${SQL__PID}
+    networks:
+      - gdjeides-net
+
+  gdjeides-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gdjeides-api
+    restart: unless-stopped
+    ports:
+      - "5285:5285"
+    environment:
+      - ConnectionStrings__GdjeIdes=Server=gdjeides-sql,1433;Database=170064;User=sa;Password=${SQL__PASSWORD};TrustServerCertificate=True
+      - Jwt__Key=${JWT__KEY}
+      - Jwt__Issuer=${JWT__ISSUER}
+      - Jwt__Audience=${JWT__AUDIENCE}
+      - Jwt__ExpirationMinutes=${JWT__EXPIRATION_MINUTES}
+      - RabbitMQ__Host=rabbitmq
+      - RabbitMQ__Username=${RABBITMQ__USERNAME}
+      - RabbitMQ__Password=${RABBITMQ__PASSWORD}
+      - Stripe__PublishableKey=${STRIPE__PUBLISHABLE_KEY}
+      - Stripe__SecretKey=${STRIPE__SECRET_KEY}
+      - Stripe__WebhookSecret=${STRIPE__WEBHOOK_SECRET}
+      - Email__SmtpHost=${EMAIL__SMTP_HOST}
+      - Email__SmtpPort=${EMAIL__SMTP_PORT}
+      - Email__Username=${EMAIL__USERNAME}
+      - Email__Password=${EMAIL__PASSWORD}
+    depends_on:
+      - gdjeides-sql
+      - rabbitmq
+    networks:
+      - gdjeides-net
+
+  gdjeides-mailer:
+    build:
+      context: .
+      dockerfile: Dockerfile.mailer
+    container_name: gdjeides-mailer
+    restart: unless-stopped
+    environment:
+      - RabbitMQ__Host=rabbitmq
+      - RabbitMQ__Username=${RABBITMQ__USERNAME}
+      - RabbitMQ__Password=${RABBITMQ__PASSWORD}
+      - Email__SmtpHost=${EMAIL__SMTP_HOST}
+      - Email__SmtpPort=${EMAIL__SMTP_PORT}
+      - Email__Username=${EMAIL__USERNAME}
+      - Email__Password=${EMAIL__PASSWORD}
+    depends_on:
+      - rabbitmq
+      - gdjeides-sql
+    networks:
+      - gdjeides-net
+
+networks:
+  gdjeides-net:
+    driver: bridge
